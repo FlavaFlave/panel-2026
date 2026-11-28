@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sprawy</title>
+<style>
+  :root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#6b6a66;--line:#e4e2dc;--red:#c8372d;--redbg:#fbe9e7;--amber:#b46a00;--amberbg:#fdf1dc;--blue:#2457a6;--bluebg:#e7eefa;--green:#2f7a3c;--greenbg:#e5f3e7;--gray:#8a8984;--graybg:#efeee9}
+  @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecebe6;--mute:#a3a29c;--line:#33322f;--redbg:#3a1f1c;--amberbg:#3a2d16;--bluebg:#1b2638;--greenbg:#1c2f20;--graybg:#2a2a27}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;flex:1}
+  header .meta{color:var(--mute);font-size:13px}
+  button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none}
+  button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:28px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .term{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start}
+  .days{border-radius:10px;text-align:center;padding:6px 0;font-weight:700;font-size:18px;line-height:1.1}
+  .days small{display:block;font-size:11px;font-weight:500}
+  .d-red{background:var(--redbg);color:var(--red)}.d-amber{background:var(--amberbg);color:var(--amber)}.d-ok{background:var(--graybg);color:var(--mute)}
+  .term .what{font-weight:600}
+  .sub{color:var(--mute);font-size:13px}
+  .pill{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin-right:6px;white-space:nowrap}
+  .s-Pilne{background:var(--redbg);color:var(--red)}.s-Aktywna{background:var(--bluebg);color:var(--blue)}
+  .s-Do-ustalenia{background:var(--amberbg);color:var(--amber)}.s-Zamknięta{background:var(--greenbg);color:var(--green)}
+  .s-Prawdopodobnie-zamknięta{background:var(--graybg);color:var(--gray)}
+  .tag{background:var(--graybg);color:var(--mute)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--ink);width:100%}
+  .case summary{list-style:none;cursor:pointer}
+  .case summary::-webkit-details-marker{display:none}
+  .case .title{font-weight:600;margin:4px 0 2px}
+  .case .next{margin-top:6px}
+  .case .next b{font-weight:600}
+  .grid{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
+  .grid div:nth-child(odd){color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:left;padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:500}
+  .unread td{color:var(--red);font-weight:600}
+  .log{border-left:2px solid var(--line);padding-left:12px;margin:8px 0 8px 4px}
+  .log .when{color:var(--mute);font-size:12px}
+  form.add{display:grid;grid-template-columns:140px 110px 1fr auto;gap:8px;align-items:start}
+  @media (max-width:640px){form.add{grid-template-columns:1fr 1fr}form.add textarea{grid-column:1/-1}form.add button{grid-column:1/-1}.grid{grid-template-columns:1fr}.grid div:nth-child(odd){margin-top:6px}}
+  #login{max-width:420px;margin:12vh auto;padding:20px}
+  #login label{display:block;margin:12px 0 4px;color:var(--mute);font-size:13px}
+  .err{color:var(--red);margin-top:10px}
+  .hide{display:none}
+  .overdue{color:var(--red)}
+</style>
+</head>
+<body>
+
+<div id="login" class="card hide">
+  <h1 style="font-size:20px;margin:0 0 4px">Sprawy</h1>
+  <div class="sub">Dostęp chroniony kluczem. Klucz zapisuje się tylko w tej przeglądarce.</div>
+  <label for="api">Adres danych (URL wdrożenia Apps Script)</label>
+  <input id="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+  <label for="key">Klucz</label>
+  <input id="key" type="password" autocomplete="off">
+  <div style="margin-top:14px"><button class="primary" id="go">Wejdź</button></div>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <h1>Sprawy</h1>
+    <span class="meta" id="updated"></span>
+    <button id="refresh">Odśwież</button>
+    <a class="btn" id="sheetLink" target="_blank" rel="noopener">Arkusz</a>
+    <button id="logout" title="Usuń klucz z tej przeglądarki">Wyloguj</button>
+  </header>
+  <main>
+    <h2>Najbliższe terminy</h2>
+    <div id="terms"></div>
+
+    <h2>Sprawy</h2>
+    <div class="filters" id="filters"></div>
+    <input id="q" placeholder="Szukaj: sygnatura, organ, spółka…" style="margin-bottom:10px">
+    <div id="cases"></div>
+
+    <h2>Dziennik</h2>
+    <div class="card">
+      <form class="add" id="addForm">
+        <input type="date" id="fDate">
+        <select id="fCase"></select>
+        <textarea id="fText" rows="2" placeholder="Co się stało? Np. odebrałem pismo, zadzwoniłem do referentki, złożyłem wniosek"></textarea>
+        <button class="primary" type="submit">Dodaj</button>
+      </form>
+      <div class="sub" id="addMsg"></div>
+    </div>
+    <div id="log"></div>
+  </main>
+</div>
+
+<script>
+const LS = {api:'tracker.api', key:'tracker.key'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA = null, FILTER = 'aktywne', Q = '';
+
+// Link z danymi dostępu: #api=…&key=… zapisuje się i znika z paska adresu
+(function(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('api') && h.get('key')) {
+    localStorage.setItem(LS.api, h.get('api')); localStorage.setItem(LS.key, h.get('key'));
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const parseD = s => { if (!s) return null; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], m[2]-1, +m[3]) : null; };
+const fmtD = s => { const d = parseD(s); if (!d) return ''; const t = String(s).match(/T(\d{2}:\d{2})/); return d.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}) + (t ? ' ' + t[1] : ''); };
+const daysTo = s => { const d = parseD(s); return d ? Math.round((d - today()) / 864e5) : null; };
+const money = n => (typeof n === 'number') ? n.toLocaleString('pl-PL',{minimumFractionDigits:2, maximumFractionDigits:2}) + ' zł' : '';
+const slug = s => String(s || '').replace(/\s+/g, '-');
+
+async function load() {
+  const api = localStorage.getItem(LS.api), key = localStorage.getItem(LS.key);
+  if (!api || !key) return showLogin();
+  $('#updated').textContent = 'Ładowanie…';
+  try {
+    const r = await fetch(api + (api.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key));
+    const j = await r.json();
+    if (j.error) throw new Error(j.error === 'unauthorized' ? 'Zły klucz albo adres.' : j.error);
+    DATA = j; showApp(); render();
+  } catch (e) {
+    showLogin('Nie udało się pobrać danych: ' + e.message);
+  }
+}
+
+function showLogin(msg) {
+  $('#app').classList.add('hide'); $('#login').classList.remove('hide');
+  $('#api').value = localStorage.getItem(LS.api) || '';
+  $('#loginErr').textContent = msg || '';
+}
+function showApp() { $('#login').classList.add('hide'); $('#app').classList.remove('hide'); }
+
+function render() {
+  $('#updated').textContent = 'Stan na ' + fmtD(DATA.updated);
+  $('#sheetLink').href = DATA.sheetUrl || '#';
+  renderTerms(); renderFilters(); renderCases(); renderLog(); fillCaseSelect();
+}
+
+function renderTerms() {
+  const rows = (DATA.Terminy || []).filter(t => t['Co']);
+  const dated = rows.filter(t => parseD(t['Data'])).sort((a,b) => parseD(a['Data']) - parseD(b['Data']));
+  const upcoming = dated.filter(t => daysTo(t['Data']) >= -3);
+  const undated = rows.filter(t => !parseD(t['Data']));
+  const html = upcoming.map(t => {
+    const d = daysTo(t['Data']);
+    const cls = d <= 7 ? 'd-red' : d <= 14 ? 'd-amber' : 'd-ok';
+    const label = d < 0 ? 'po terminie' : d === 0 ? 'dziś' : d === 1 ? 'dzień' : 'dni';
+    return `<div class="card term"><div class="days ${cls}">${d < 0 ? Math.abs(d) : d}<small>${label}</small></div>
+      <div><div class="what">${esc(t['Co'])}</div>
+      <div class="sub">${fmtD(t['Data'])}${t['Godz.'] ? ', ' + esc(t['Godz.']) : ''} · ${esc(t['Sprawa'])}${t['Pewność'] ? ' · ' + esc(t['Pewność']) : ''}</div>
+      ${t['Uwagi'] ? `<div class="sub">${esc(t['Uwagi'])}</div>` : ''}</div></div>`;
+  }).join('') + undated.map(t => `<div class="card term"><div class="days d-ok">?<small>bez daty</small></div>
+      <div><div class="what">${esc(t['Co'])}</div><div class="sub">${esc(t['Sprawa'])}${t['Uwagi'] ? ' · ' + esc(t['Uwagi']) : ''}</div></div></div>`).join('');
+  $('#terms').innerHTML = html || '<div class="sub">Brak terminów.</div>';
+}
+
+const CLOSED = ['Zamknięta','Prawdopodobnie zamknięta'];
+function renderFilters() {
+  const cases = DATA.Sprawy || [];
+  const statuses = [...new Set(cases.map(c => c['Status']).filter(Boolean))];
+  const opts = [['aktywne','Otwarte'], ...statuses.map(s => [s, s]), ['wszystkie','Wszystkie']];
+  $('#filters').innerHTML = opts.map(([v,l]) => {
+    const n = v === 'aktywne' ? cases.filter(c => !CLOSED.includes(c['Status'])).length : v === 'wszystkie' ? cases.length : cases.filter(c => c['Status'] === v).length;
+    return `<button data-f="${esc(v)}" class="${FILTER === v ? 'on' : ''}">${esc(l)} (${n})</button>`;
+  }).join('');
+  $('#filters').querySelectorAll('button').forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderFilters(); renderCases(); });
+}
+
+function renderCases() {
+  const order = {'Pilne':0,'Aktywna':1,'Do ustalenia':2,'Prawdopodobnie zamknięta':3,'Zamknięta':4};
+  let cases = (DATA.Sprawy || []).filter(c => c['ID']);
+  if (FILTER === 'aktywne') cases = cases.filter(c => !CLOSED.includes(c['Status']));
+  else if (FILTER !== 'wszystkie') cases = cases.filter(c => c['Status'] === FILTER);
+  if (Q) cases = cases.filter(c => Object.values(c).join(' ').toLowerCase().includes(Q));
+  cases.sort((a,b) => (order[a['Status']] ?? 9) - (order[b['Status']] ?? 9) || (parseD(a['Termin']) || 9e15) - (parseD(b['Termin']) || 9e15));
+  const pisma = DATA.Pisma || [], log = DATA.Dziennik || [];
+  $('#cases').innerHTML = cases.map(c => {
+    const id = c['ID'];
+    const ps = pisma.filter(p => p['Sprawa'] === id);
+    const unread = ps.filter(p => p['Status'] === 'Nieodebrane').length;
+    const lg = log.filter(l => String(l['Sprawa']).split(/[ ,]+/).includes(id)).sort((a,b) => String(b['Data']).localeCompare(String(a['Data'])));
+    const d = daysTo(c['Termin']);
+    return `<details class="card case"><summary>
+      <span class="pill s-${esc(slug(c['Status']))}">${esc(c['Status'] || '—')}</span><span class="pill tag">${esc(id)}</span>
+      ${c['Termin'] ? `<span class="pill tag ${d !== null && d < 0 ? 'overdue' : ''}">${fmtD(c['Termin'])}${d !== null ? ' · ' + (d < 0 ? Math.abs(d) + ' dni po' : d + ' dni') : ''}</span>` : ''}
+      ${unread ? `<span class="pill s-Pilne">${unread} nieodebrane</span>` : ''}
+      <div class="title">${esc(c['Sprawa'])}</div>
+      <div class="sub">${esc(c['Znak / sygnatura'])}${c['Organ'] ? ' · ' + esc(c['Organ']) : ''}</div>
+      ${c['Następny krok'] ? `<div class="next"><b>Następny krok:</b> ${esc(c['Następny krok'])}</div>` : ''}
+      </summary>
+      <div class="grid">
+        <div>Spółka</div><div>${esc(c['Spółka'])}</div>
+        ${c['Kwota (zł)'] !== '' && c['Kwota (zł)'] != null ? `<div>Kwota</div><div>${money(c['Kwota (zł)'])}</div>` : ''}
+        <div>Etap</div><div>${esc(c['Etap'])}</div>
+        <div>Pewność danych</div><div>${esc(c['Pewność'])}</div>
+      </div>
+      ${lg.length ? `<div class="sub" style="margin-top:8px">Dziennik</div>` + lg.map(l => `<div class="log"><div class="when">${fmtD(l['Data'])}</div>${esc(l['Co się stało'])}</div>`).join('') : ''}
+      ${ps.length ? `<div class="sub" style="margin-top:8px">Pisma (${ps.length})</div><table><tr><th>Nadano</th><th>Rodzaj</th><th>Znak / UNP</th><th>Status</th></tr>` +
+        ps.map(p => `<tr class="${p['Status'] === 'Nieodebrane' ? 'unread' : ''}"><td>${fmtD(p['Nadano'])}</td><td>${esc(p['Rodzaj'])}${p['Uwagi'] ? `<div class="sub">${esc(p['Uwagi'])}</div>` : ''}</td><td>${p['Link do PDF'] ? `<a href="${esc(p['Link do PDF'])}" target="_blank" rel="noopener">${esc(p['Znak sprawy'])}</a>` : esc(p['Znak sprawy'])}${p['UNP'] && p['UNP'] !== p['Znak sprawy'] ? `<div class="sub">${esc(p['UNP'])}</div>` : ''}</td><td>${esc(p['Status'])}</td></tr>`).join('') + '</table>' : ''}
+    </details>`;
+  }).join('') || '<div class="sub">Brak spraw dla tego filtra.</div>';
+}
+
+function renderLog() {
+  const log = (DATA.Dziennik || []).filter(l => l['Co się stało']).sort((a,b) => String(b['Data']).localeCompare(String(a['Data']))).slice(0, 30);
+  $('#log').innerHTML = log.map(l => `<div class="log"><div class="when">${fmtD(l['Data'])} · ${esc(l['Sprawa'])}${l['Kto wpisał'] ? ' · ' + esc(l['Kto wpisał']) : ''}</div>${esc(l['Co się stało'])}</div>`).join('') || '<div class="sub">Brak wpisów.</div>';
+}
+
+function fillCaseSelect() {
+  const sel = $('#fCase'); const cur = sel.value;
+  sel.innerHTML = '<option value="">Sprawa…</option>' + (DATA.Sprawy || []).filter(c => c['ID']).map(c => `<option value="${esc(c['ID'])}">${esc(c['ID'])} – ${esc(String(c['Sprawa']).slice(0, 40))}</option>`).join('');
+  sel.value = cur;
+  if (!$('#fDate').value) $('#fDate').value = new Date().toISOString().slice(0, 10);
+}
+
+$('#addForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('#fText').value.trim(); if (!text) return;
+  $('#addMsg').textContent = 'Zapisuję…';
+  try {
+    const r = await fetch(localStorage.getItem(LS.api), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({key: localStorage.getItem(LS.key), date: $('#fDate').value, case: $('#fCase').value, text, author: 'strona'})});
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'błąd');
+    $('#fText').value = ''; $('#addMsg').textContent = 'Zapisane.'; load();
+  } catch (err) { $('#addMsg').textContent = 'Nie zapisano: ' + err.message; }
+};
+$('#q').oninput = e => { Q = e.target.value.trim().toLowerCase(); renderCases(); };
+$('#go').onclick = () => { localStorage.setItem(LS.api, $('#api').value.trim()); localStorage.setItem(LS.key, $('#key').value.trim()); load(); };
+$('#refresh').onclick = load;
+$('#logout').onclick = () => { localStorage.removeItem(LS.key); showLogin(); };
+load();
+</script>
+</body>
+</html>
